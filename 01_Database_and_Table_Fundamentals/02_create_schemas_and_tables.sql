@@ -65,81 +65,11 @@ CREATE TABLE accounts (
   balance numeric(12, 2) NOT NULL DEFAULT 0
 );
 
--- Common data types.
-
-/*
-Why: choosing the right type keeps your data correct and your queries fast. 
-When in doubt: use text for any string, numeric for money, timestamptz for 
-dates/times, and boolean for true/false.
-
--- numbers
-age        integer            -- whole numbers
-price      numeric(10, 2)     -- exact decimals: 10 digits total, 2 after the dot
-rating     real               -- approximate floating-point number
-
--- text
-code       varchar(20)        -- text up to 20 characters
-bio        text               -- text of any length (use this most of the time)
-
--- true / false
-is_admin   boolean
-
--- dates & times
-born_on    date
-created_at timestamptz        -- timestamp WITH time zone — always prefer this
-
--- structured data
-tags       text[]             -- an array of text values
-metadata   jsonb              -- JSON stored in an efficient binary form
-public_id  uuid               -- a universally unique identifier
-*/
-
--- Change a table with ALTER TABLE.
-
-/*
-Why: real tables change over time — you add columns, tighten rules, or rename things. ALTER TABLE edits
-the table’s shape without losing the data already in it. Run each of these on its own to see the effect.
-*/
-
-ALTER TABLE users ADD COLUMN last_login timestamptz;
-
-ALTER TABLE users ALTER COLUMN full_name SET NOT NULL;
-
-ALTER TABLE users RENAME COLUMN bio TO about;
-
-ALTER TABLE users DROP COLUMN about;
-
--- Organize tables with schemas
-
-/*
-Why: a schema is a folder inside a database that groups related tables. You refer to a table inside one as schema_name.table_name.
-Note: every database starts with a default schema called "public" — if you never create your own, all your tables live there.
-*/
-
--- Step 9 - Create schema billing.
+-- Step 9- Create a schema.
 CREATE SCHEMA billing;
 
--- Step 10 - Create table billing.invoices
+-- Step 10 - Create a table inside the billing schema.
 CREATE TABLE billing.invoices (
-  id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  amount numeric(10, 2) NOT NULL
+    id     bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    amount numeric(10, 2) NOT NULL
 );
-
--- Remove data and tables
-
-/*
-Why: TRUNCATE empties a table fast while keeping its structure; DROP deletes the table itself. We 
-practise on a throwaway "scratch" table so we do not disturb the schema
-Note: both are permanent — there is no undo once the transaction commits.
-Note: PostgreSQL refuses to TRUNCATE or DROP a table that another one points at with a foreign key 
-(for example users, which orders references) — you would need CASCADE, or remove the referencing rows/table first.
-*/
-
--- a throwaway table to practise on
-CREATE TABLE scratch (id int);
-
-TRUNCATE scratch; -- delete every row, keep the empty table
-
-DROP TABLE scratch; -- delete the table and all its data
-
-DROP TABLE IF EXISTS scratch; -- no error if the table was already gone
